@@ -353,16 +353,13 @@ export default function LedPanel({
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 active:bg-amber-500 text-zinc-950 transition-colors shadow-sm shadow-amber-500/15 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
         >
           {isFlashing ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Applying…
-            </>
+            <Loader2 key="spin" className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <>
-              <Zap className="w-3.5 h-3.5" />
-              Apply Lighting
-            </>
+            <Zap key="zap" className="w-3.5 h-3.5" />
           )}
+          <span key={isFlashing ? 'applying' : 'idle'}>
+            {isFlashing ? 'Applying…' : 'Apply Lighting'}
+          </span>
         </button>
         {!isConnected && caps.supportsLed && (
           <p className="text-[11px] text-center text-zinc-500">

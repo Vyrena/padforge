@@ -601,9 +601,11 @@ export default function BindingEditor({
                       : 'text-amber-500'
                   }`}
                 />
-                {recordingMode === 'replace'
-                  ? 'Listening… Press your shortcut'
-                  : 'Record Shortcut'}
+                <span>
+                  {recordingMode === 'replace'
+                    ? 'Listening… Press your shortcut'
+                    : 'Record Shortcut'}
+                </span>
               </button>
               <p className="text-[11px] text-center text-zinc-500">
                 {isListening
@@ -680,7 +682,7 @@ export default function BindingEditor({
                                 : 'text-zinc-400 hover:text-amber-300 hover:bg-zinc-800'
                             }`}
                           >
-                            {recordingMode === idx ? 'Listening…' : 'Record'}
+                            <span>{recordingMode === idx ? 'Listening…' : 'Record'}</span>
                           </button>
                           <button
                             type="button"
@@ -751,7 +753,7 @@ export default function BindingEditor({
                     }`}
                   >
                     <CircleDot className="w-3.5 h-3.5 text-amber-400" />
-                    Record Step
+                    <span>Record Step</span>
                   </button>
                 )}
               </div>
@@ -1059,16 +1061,13 @@ export default function BindingEditor({
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 active:bg-amber-500 text-zinc-950 transition-colors shadow-sm shadow-amber-500/15 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
         >
           {isFlashing ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Flashing…
-            </>
+            <Loader2 key="spin" className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <>
-              <Zap className="w-3.5 h-3.5" />
-              Flash This Key
-            </>
+            <Zap key="zap" className="w-3.5 h-3.5" />
           )}
+          <span key={isFlashing ? 'flashing' : 'idle'}>
+            {isFlashing ? 'Flashing…' : 'Flash This Key'}
+          </span>
         </button>
         <p className="text-[11px] text-center text-zinc-500">
           {isConnected

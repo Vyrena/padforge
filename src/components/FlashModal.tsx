@@ -291,16 +291,13 @@ export default function FlashModal({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 active:bg-amber-500 text-zinc-950 transition-colors shadow-sm shadow-amber-500/15 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               {isFlashing ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Flashing…
-                </>
+                <Loader2 key="spin" className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <>
-                  <Zap className="w-3.5 h-3.5" />
-                  Write to Macropad
-                </>
+                <Zap key="zap" className="w-3.5 h-3.5" />
               )}
+              <span key={isFlashing ? 'flashing' : 'idle'}>
+                {isFlashing ? 'Flashing…' : 'Write to Macropad'}
+              </span>
             </button>
           </div>
         </div>

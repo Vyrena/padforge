@@ -371,16 +371,13 @@ export default function KeyTesterModal({
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700/80 text-zinc-200 border border-zinc-700/60 transition-colors cursor-pointer"
             >
               {paused ? (
-                <>
-                  <Play className="w-3.5 h-3.5 text-emerald-400" />
-                  Resume
-                </>
+                <Play key="play" className="w-3.5 h-3.5 text-emerald-400" />
               ) : (
-                <>
-                  <Pause className="w-3.5 h-3.5 text-amber-400" />
-                  Pause
-                </>
+                <Pause key="pause" className="w-3.5 h-3.5 text-amber-400" />
               )}
+              <span key={paused ? 'resume' : 'pause'}>
+                {paused ? 'Resume' : 'Pause'}
+              </span>
             </button>
             <button
               type="button"
@@ -389,16 +386,13 @@ export default function KeyTesterModal({
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700/80 text-zinc-200 border border-zinc-700/60 transition-colors disabled:opacity-40 cursor-pointer"
             >
               {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  Copied
-                </>
+                <Check key="check" className="w-3.5 h-3.5 text-emerald-400" />
               ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  Copy Backup
-                </>
+                <Copy key="copy" className="w-3.5 h-3.5" />
               )}
+              <span key={copied ? 'copied' : 'copy'}>
+                {copied ? 'Copied' : 'Copy Backup'}
+              </span>
             </button>
             <button
               type="button"
@@ -463,16 +457,13 @@ export default function KeyTesterModal({
                           }`}
                         >
                           {isSaved ? (
-                            <>
-                              <Check className="w-3 h-3" />
-                              Saved
-                            </>
+                            <Check key="check" className="w-3 h-3" />
                           ) : (
-                            <>
-                              <Download className="w-3 h-3" />
-                              Save to {targetLabel}
-                            </>
+                            <Download key="dl" className="w-3 h-3" />
                           )}
+                          <span key={isSaved ? 'saved' : 'save'}>
+                            {isSaved ? 'Saved' : `Save to ${targetLabel}`}
+                          </span>
                         </button>
                       )}
                     </div>
