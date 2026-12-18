@@ -1,0 +1,9 @@
+# Allow non-root WebHID / hidraw access to CH57x programmable mini macropads on Linux.
+# Install:
+#   sudo cp 60-padforge-ch57x.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1189", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1189", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="514c", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="514c", MODE="0660", TAG+="uaccess"
