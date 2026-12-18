@@ -3,6 +3,7 @@ import type {
   Ch57x1LedEffect,
   Ch57x2LedVariant,
   Dialect,
+  FlashedSnapshot,
   KeyChord,
   KnobBindings,
   LayerConfig,
@@ -515,7 +516,82 @@ export function duplicateProfile(profile: Profile): Profile {
   };
 }
 
-export function exportProfileJson(profile: Profile): string {
+/**
+ * Populates a profile with non-conflicting macro host keys suitable for
+ * AutoHotkey, OBS, Discord, PowerToys, Streamer.bot, etc.
+ * Avoids F12 (browser DevTools) and Ctrl+Alt+Shift+Win (Windows Office shortcut).
+ */
+export function fillNonConflictingMacroKeys(
+  profile: Profile,
+  knobMode: 'media' | 'macro' = 'media',
+): Profile {
+  const preset = getLayoutPreset(profile.layoutId);
+  const totalButtons = preset.rows * preset.cols;
+  const totalKnobs = preset.knobs;
+
+  const F13 = 0x68; // F13..F24 = 0x68..0x73 (12 keys)
+  const F1 = 0x3a;  // F1..F11  = 0x3A..0x44 (skip F12 = 0x45)
+
+  const buttonForLayer = (layerIdx: number, btnIdx: number): MacroAction => {
+    const layerMods = [0, MOD.CTRL | MOD.ALT, MOD.CTRL | MOD.SHIFT | MOD.ALT][layerIdx] ?? 0;
+    if (btnIdx < 12) {
+      return { type: 'keyboard', chords: [{ modifiers: layerMods, code: F13 + btnIdx }] };
+    }
+    // Overflow buttons 12..15 use Ctrl+Alt+Shift+F1..F4 (or Shift+F1..F4 on layer 3)
+    const overflowIdx = btnIdx - 12;
+    const mod = layerIdx === 2 ? MOD.SHIFT | MOD.ALT : MOD.CTRL | MOD.SHIFT | MOD.ALT;
+    return { type: 'keyboard', chords: [{ modifiers: mod, code: F1 + (overflowIdx % 11) }] };
+  };
+
+  const knobForLayer = (layerIdx: number, knobIdx: number): KnobBindings => {
+    if (knobMode === 'media') {
+      if (knobIdx === 0) {
+        return {
+          ccw: { type: 'media', code: 0xea },
+          press: { type: 'media', code: 0xe2 },
+          cw: { type: 'media', code: 0xe9 },
+        };
+      }
+      if (knobIdx === 1) {
+        return {
+          ccw: { type: 'media', code: 0xb6 },
+          press: { type: 'media', code: 0xcd },
+          cw: { type: 'media', code: 0xb5 },
+        };
+      }
+      return {
+        ccw: { type: 'media', code: 0x70 },
+        press: { type: 'media', code: 0x19e },
+        cw: { type: 'media', code: 0x6f },
+      };
+    }
+    const knobMods = [MOD.SHIFT, MOD.ALT | MOD.SHIFT, MOD.CTRL | MOD.SHIFT][layerIdx] ?? MOD.SHIFT;
+    const base = F13 + (knobIdx * 3) % 12;
+    return {
+      ccw: { type: 'keyboard', chords: [{ modifiers: knobMods, code: base }] },
+      press: { type: 'keyboard', chords: [{ modifiers: knobMods, code: F13 + ((knobIdx * 3 + 1) % 12) }] },
+      cw: { type: 'keyboard', chords: [{ modifiers: knobMods, code: F13 + ((knobIdx * 3 + 2) % 12) }] },
+    };
+  };
+
+  const layerNames = ['Macro (F13–F24)', 'Macro (Ctrl+Alt)', 'Macro (Ctrl+Shift+Alt)'];
+  const layers: LayerConfig[] = Array.from({ length: LAYER_COUNT }, (_, lIdx) => ({
+    name: layerNames[lIdx] ?? `Layer ${lIdx + 1}`,
+    buttons: Array.from({ length: totalButtons }, (_, bIdx) => buttonForLayer(lIdx, bIdx)),
+    knobs: Array.from({ length: totalKnobs }, (_, kIdx) => knobForLayer(lIdx, kIdx)),
+  }));
+
+  return {
+    ...profile,
+    layers,
+    updatedAt: Date.now(),
+  };
+}
+
+export function exportProfileJson(profile: Profile, snapshot?: FlashedSnapshot | null): string {
+  if (snapshot && Object.keys(snapshot.slots).length > 0) {
+    return JSON.stringify({ version: 1, profile, lastFlashed: snapshot }, null, 2);
+  }
   return JSON.stringify(profile, null, 2);
 }
 

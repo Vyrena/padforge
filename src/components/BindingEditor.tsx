@@ -35,15 +35,18 @@ import {
   Clock,
   Lock,
   Star,
+  RotateCcw,
+  CheckCircle2,
 } from 'lucide-react';
 import type {
   ControlTarget,
   Dialect,
+  FlashedSlotRecord,
   KeyChord,
   MacroAction,
   MouseActionKind,
 } from '../types/macropad';
-import { MOD, MOUSE_BTN } from '../types/macropad';
+import { MOD, MOUSE_BTN, actionsEqual } from '../types/macropad';
 import {
   HID_KEYS,
   MEDIA_KEYS,
@@ -62,9 +65,11 @@ export interface BindingEditorProps {
   layer: number;
   dialect: Dialect;
   isDirty: boolean;
+  onPadRecord?: FlashedSlotRecord | null;
   isConnected: boolean;
   isFlashing: boolean;
   onChange: (action: MacroAction) => void;
+  onRevertToOnPad?: () => void;
   onFlashSingle: () => void;
 }
 
@@ -297,9 +302,11 @@ export default function BindingEditor({
   layer,
   dialect,
   isDirty,
+  onPadRecord,
   isConnected,
   isFlashing,
   onChange,
+  onRevertToOnPad,
   onFlashSingle,
 }: BindingEditorProps) {
   // 'replace' replaces full shortcut list with the recorded chord;
@@ -537,19 +544,45 @@ export default function BindingEditor({
         </div>
 
         {/* Current formatted badge */}
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800/90">
-          <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">
-            Current
-          </span>
-          <span
-            className={`font-mono text-xs truncate ${
-              action.type === 'none'
-                ? 'text-zinc-500 italic'
-                : 'text-amber-200 font-medium'
-            }`}
-          >
-            {formattedBadge || 'Unassigned'}
-          </span>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800/90">
+            <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">
+              Draft
+            </span>
+            <span
+              className={`font-mono text-xs truncate ${
+                action.type === 'none'
+                  ? 'text-zinc-500 italic'
+                  : 'text-amber-200 font-medium'
+              }`}
+            >
+              {formattedBadge || 'Unassigned'}
+            </span>
+          </div>
+          {onPadRecord && (
+            <div className="flex items-center justify-between gap-2 px-3 py-1 rounded-lg bg-zinc-950/50 border border-zinc-800/60">
+              <span className="text-[10px] uppercase tracking-wider text-emerald-400/80 font-medium inline-flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" />
+                <span>On Pad</span>
+              </span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-mono text-[11px] text-zinc-300 truncate">
+                  {formatMacro(onPadRecord.action)}
+                </span>
+                {onRevertToOnPad && !actionsEqual(action, onPadRecord.action) && (
+                  <button
+                    type="button"
+                    onClick={onRevertToOnPad}
+                    title="Revert draft to last flashed binding"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium text-amber-300 hover:bg-amber-500/15 border border-amber-500/25 cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5" />
+                    <span>Revert</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Mode tabs */}

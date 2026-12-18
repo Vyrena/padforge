@@ -12,8 +12,12 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  ScanLine,
+  Wand2,
+  CheckCircle2,
 } from 'lucide-react';
-import type { Dialect, Profile } from '../types/macropad';
+import type { Dialect, FlashedSnapshot, Profile } from '../types/macropad';
+import { formatRelativeTime } from '../store/snapshot';
 import { DIALECT_CAPS, DIALECT_LIST } from '../protocol/encoders';
 import { LAYOUT_PRESETS, getLayoutPreset } from '../protocol/layouts';
 
@@ -30,6 +34,10 @@ export interface ProfileSidebarProps {
   onExportJson: () => void;
   onExportYaml: () => void;
   onImportJson: (raw: string) => void;
+  snapshot: FlashedSnapshot;
+  onOpenBackupWizard: () => void;
+  onFillMacroKeys: (knobMode: 'media' | 'macro') => void;
+  onClearSnapshot: () => void;
 }
 
 export function ProfileSidebar({
@@ -45,6 +53,10 @@ export function ProfileSidebar({
   onExportJson,
   onExportYaml,
   onImportJson,
+  snapshot,
+  onOpenBackupWizard,
+  onFillMacroKeys,
+  onClearSnapshot,
 }: ProfileSidebarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
@@ -304,6 +316,63 @@ export function ProfileSidebar({
           <p className="text-[11px] leading-snug text-zinc-500">
             {activeCaps.subtitle}
           </p>
+        </section>
+
+        {/* On Pad Snapshot & Quick Tools */}
+        <section className="p-3.5 border-b border-zinc-800/80 space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Pad Memory
+            </h2>
+            {Object.keys(snapshot.slots).length > 0 && (
+              <button
+                type="button"
+                onClick={onClearSnapshot}
+                className="text-[10px] text-zinc-500 hover:text-rose-400 cursor-pointer"
+                title="Clear locally tracked On Pad snapshot (does not erase your hardware)"
+              >
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+          <div className="rounded-lg bg-zinc-900/70 border border-zinc-800/80 px-2.5 py-2 text-[11px] space-y-0.5">
+            <div className="flex items-center justify-between text-zinc-300">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2
+                  className={`w-3 h-3 ${
+                    Object.keys(snapshot.slots).length > 0
+                      ? 'text-emerald-400'
+                      : 'text-zinc-600'
+                  }`}
+                />
+                <span>{Object.keys(snapshot.slots).length} slots tracked</span>
+              </span>
+              <span className="font-mono text-[10px] text-zinc-500">
+                {snapshot.deviceKey}
+              </span>
+            </div>
+            <div className="text-[10px] text-zinc-500">
+              Updated: {formatRelativeTime(snapshot.updatedAt)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenBackupWizard}
+            className="w-full inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md text-[11px] font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+            title="Step through your keys to record what is currently on the pad (no flashing)"
+          >
+            <ScanLine className="w-3.5 h-3.5" />
+            <span>Guided Pad Backup</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onFillMacroKeys('media')}
+            className="w-full inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md text-[11px] font-medium text-amber-200 bg-amber-500/10 border border-amber-500/25 hover:bg-amber-500/20 transition-colors cursor-pointer"
+            title="Fill all 3 layers with non-conflicting F13–F24 / Ctrl+Alt+F13–F24 macro host keys (knobs = media)"
+          >
+            <Wand2 className="w-3.5 h-3.5 text-amber-400" />
+            <span>Fill F13–F24 Macro Keys</span>
+          </button>
         </section>
 
         {/* Import / Export section */}

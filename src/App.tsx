@@ -13,13 +13,14 @@ import type {
   ConnectedDeviceInfo,
   ControlTarget,
   Dialect,
+  FlashedSnapshot,
   HidLogEntry,
   LedConfig,
   MacroAction,
   Orientation,
   Profile,
 } from './types/macropad';
-import { hexId, parseTargetKey, targetKey } from './types/macropad';
+import { actionsEqual, hexId, parseTargetKey, targetKey } from './types/macropad';
 import { formatTargetLabel } from './protocol/keycodes';
 import { getLayoutPreset } from './protocol/layouts';
 import { DIALECT_CAPS } from './protocol/encoders';
@@ -34,7 +35,15 @@ import {
   importProfileJson,
   exportProfileYaml,
   emptyAction,
+  fillNonConflictingMacroKeys,
 } from './store/profiles';
+import {
+  emptySnapshot,
+  getDeviceKey,
+  loadSnapshot,
+  recordFlashedItems,
+  saveSnapshot,
+} from './store/snapshot';
 import { Header } from './components/Header';
 import { MacropadCanvas } from './components/MacropadCanvas';
 import { ProfileSidebar } from './components/ProfileSidebar';
@@ -43,6 +52,8 @@ import BindingEditor from './components/BindingEditor';
 import LedPanel from './components/LedPanel';
 import KeyTesterModal from './components/KeyTesterModal';
 import FlashModal from './components/FlashModal';
+import { BackupWizardModal } from './components/BackupWizardModal';
+import type { BackupWizardResultItem } from './components/BackupWizardModal';
 
 const MAX_LOGS = 300;
 const ORIENTATION_CYCLE: Orientation[] = ['normal', 'cw', '180', 'ccw'];
@@ -151,6 +162,8 @@ export default function App() {
   const [logs, setLogs] = useState<HidLogEntry[]>([]);
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [testerOpen, setTesterOpen] = useState(false);
+  const [backupWizardOpen, setBackupWizardOpen] = useState(false);
+  const [snapshot, setSnapshot] = useState<FlashedSnapshot>(() => loadSnapshot());
   const [flashModalOpen, setFlashModalOpen] = useState(false);
   const [flashMode, setFlashMode] = useState<'dirty' | 'all' | 'layer'>('dirty');
   const [demoBannerDismissed, setDemoBannerDismissed] = useState(false);
@@ -256,6 +269,7 @@ export default function App() {
       try {
         const info = await client.connect({ broad });
         setDevice({ ...info });
+        setSnapshot(loadSnapshot(getDeviceKey(info)));
 
         const current = activeProfileRef.current;
         const vidPid = `${hexId(info.vendorId)}:${hexId(info.productId)}`;
@@ -335,6 +349,34 @@ export default function App() {
     ? targetKey(activeLayer, selectedTarget)
     : null;
   const isSelectedDirty = selectedKey ? dirtyKeys.has(selectedKey) : false;
+  const selectedOnPadRecord = selectedKey ? snapshot.slots[selectedKey] ?? null : null;
+
+  const onPadSyncedKeys = useMemo(() => {
+    const synced = new Set<string>();
+    for (const [k, rec] of Object.entries(snapshot.slots)) {
+      const parsed = parseTargetKey(k);
+      const current = getActionAt(activeProfile, parsed.layer, parsed.target);
+      if (actionsEqual(current, rec.action)) {
+        synced.add(k);
+      }
+    }
+    return synced;
+  }, [snapshot, activeProfile]);
+
+  const handleRevertToOnPad = useCallback(() => {
+    if (!selectedTarget || !selectedOnPadRecord) return;
+    updateActiveProfile((p) =>
+      setActionAt(p, activeLayer, selectedTarget, selectedOnPadRecord.action),
+    );
+    const key = targetKey(activeLayer, selectedTarget);
+    setDirtyKeys((prev) => {
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+    showToast('info', `Reverted ${formatTargetLabel(selectedTarget)} to last flashed binding.`);
+  }, [selectedTarget, selectedOnPadRecord, activeLayer, updateActiveProfile, showToast]);
 
   const handleChangeAction = useCallback(
     (action: MacroAction) => {
@@ -462,6 +504,13 @@ export default function App() {
         layoutDims,
       );
       const key = targetKey(activeLayer, selectedTarget);
+      setSnapshot((prev) =>
+        recordFlashedItems(
+          prev,
+          [{ layer: activeLayer, target: selectedTarget, action }],
+          activeProfile.name,
+        ),
+      );
       setDirtyKeys((prev) => {
         if (!prev.has(key)) return prev;
         const next = new Set(prev);
@@ -501,6 +550,9 @@ export default function App() {
         activeProfile.dialect,
         layoutDims,
         (done, total) => setFlashProgress({ done, total }),
+      );
+      setSnapshot((prev) =>
+        recordFlashedItems(prev, items, activeProfileRef.current.name),
       );
       setDirtyKeys((prev) => {
         const next = new Set(prev);
@@ -671,11 +723,11 @@ export default function App() {
     const p = activeProfileRef.current;
     downloadText(
       `${slugify(p.name)}.json`,
-      exportProfileJson(p),
+      exportProfileJson(p, snapshot),
       'application/json',
     );
-    showToast('ok', `Exported "${p.name}" as JSON.`);
-  }, [showToast]);
+    showToast('ok', `Exported "${p.name}" as JSON (with On Pad snapshot).`);
+  }, [showToast, snapshot]);
 
   const handleExportYaml = useCallback(() => {
     const p = activeProfileRef.current;
@@ -692,13 +744,104 @@ export default function App() {
         setDirtyKeys(new Set());
         setActiveLayer(0);
         setSelectedTarget({ kind: 'button', index: 0 });
-        showToast('ok', `Imported profile "${imported.name}".`);
+        let restoredSnap = false;
+        try {
+          const parsed = JSON.parse(raw) as { lastFlashed?: FlashedSnapshot };
+          if (parsed?.lastFlashed?.slots && typeof parsed.lastFlashed.slots === 'object') {
+            const devKey = getDeviceKey(device);
+            const nextSnap: FlashedSnapshot = {
+              deviceKey: devKey,
+              updatedAt: parsed.lastFlashed.updatedAt || Date.now(),
+              slots: parsed.lastFlashed.slots,
+            };
+            saveSnapshot(nextSnap);
+            setSnapshot(nextSnap);
+            restoredSnap = true;
+          }
+        } catch {
+          // ignore optional snapshot
+        }
+        showToast(
+          'ok',
+          restoredSnap
+            ? `Imported "${imported.name}" + On Pad snapshot.`
+            : `Imported profile "${imported.name}".`,
+        );
       } catch (err) {
         showToast('err', err instanceof Error ? err.message : String(err));
       }
     },
-    [showToast],
+    [showToast, device],
   );
+
+  const handleCompleteBackupWizard = useCallback(
+    (items: BackupWizardResultItem[], markAsOnPad: boolean) => {
+      if (items.length === 0) {
+        setBackupWizardOpen(false);
+        return;
+      }
+      updateActiveProfile((p) => {
+        let next = p;
+        for (const item of items) {
+          next = setActionAt(next, item.layer, item.target, item.action);
+        }
+        return next;
+      });
+      if (markAsOnPad) {
+        setSnapshot((prev) =>
+          recordFlashedItems(prev, items, activeProfileRef.current.name),
+        );
+        setDirtyKeys((prev) => {
+          const next = new Set(prev);
+          for (const item of items) {
+            next.delete(targetKey(item.layer, item.target));
+          }
+          return next;
+        });
+      }
+      setBackupWizardOpen(false);
+      showToast(
+        'ok',
+        `Saved ${items.length} scanned ${items.length === 1 ? 'binding' : 'bindings'}${markAsOnPad ? ' to On Pad baseline' : ''}.`,
+      );
+    },
+    [updateActiveProfile, showToast],
+  );
+
+  const handleFillMacroKeys = useCallback(
+    (knobMode: 'media' | 'macro') => {
+      const filled = fillNonConflictingMacroKeys(activeProfileRef.current, knobMode);
+      updateActiveProfile(() => filled);
+      const nextDirty = new Set<string>();
+      filled.layers.forEach((layer, lIdx) => {
+        layer.buttons.forEach((act, bIdx) => {
+          const k = targetKey(lIdx, { kind: 'button', index: bIdx });
+          const rec = snapshot.slots[k];
+          if (!rec || !actionsEqual(act, rec.action)) nextDirty.add(k);
+        });
+        layer.knobs.forEach((knob, kIdx) => {
+          (['ccw', 'press', 'cw'] as const).forEach((dir) => {
+            const k = targetKey(lIdx, { kind: 'knob', index: kIdx, action: dir });
+            const rec = snapshot.slots[k];
+            if (!rec || !actionsEqual(knob[dir], rec.action)) nextDirty.add(k);
+          });
+        });
+      });
+      setDirtyKeys(nextDirty);
+      showToast(
+        'ok',
+        'Filled all 3 layers with non-conflicting F13–F24 macro keys. Click Flash when ready.',
+      );
+    },
+    [updateActiveProfile, snapshot, showToast],
+  );
+
+  const handleClearSnapshot = useCallback(() => {
+    const fresh = emptySnapshot(getDeviceKey(device));
+    saveSnapshot(fresh);
+    setSnapshot(fresh);
+    showToast('info', 'Cleared locally tracked On Pad snapshot.');
+  }, [device, showToast]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-zinc-950 text-zinc-100">
@@ -729,6 +872,10 @@ export default function App() {
           onExportJson={handleExportJson}
           onExportYaml={handleExportYaml}
           onImportJson={handleImportJson}
+          snapshot={snapshot}
+          onOpenBackupWizard={() => setBackupWizardOpen(true)}
+          onFillMacroKeys={handleFillMacroKeys}
+          onClearSnapshot={handleClearSnapshot}
         />
 
         {/* Center stage */}
@@ -800,6 +947,7 @@ export default function App() {
               activeLayer={activeLayer}
               selectedTarget={selectedTarget}
               dirtyKeys={dirtyKeys}
+              onPadSyncedKeys={onPadSyncedKeys}
               onSelectTarget={setSelectedTarget}
               onRotate={handleRotate}
             />
@@ -844,9 +992,11 @@ export default function App() {
                 layer={activeLayer}
                 dialect={activeProfile.dialect}
                 isDirty={isSelectedDirty}
+                onPadRecord={selectedOnPadRecord}
                 isConnected={Boolean(device)}
                 isFlashing={isFlashing}
                 onChange={handleChangeAction}
+                onRevertToOnPad={handleRevertToOnPad}
                 onFlashSingle={handleFlashSingle}
               />
             ) : (
@@ -880,6 +1030,14 @@ export default function App() {
         selectedTarget={selectedTarget}
         onClose={() => setTesterOpen(false)}
         onAssignToSelected={handleAssignFromTester}
+      />
+
+      <BackupWizardModal
+        open={backupWizardOpen}
+        preset={activePreset}
+        initialLayer={activeLayer}
+        onClose={() => setBackupWizardOpen(false)}
+        onComplete={handleCompleteBackupWizard}
       />
 
       <FlashModal

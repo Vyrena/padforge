@@ -180,6 +180,46 @@ export function isSameTarget(a: ControlTarget | null, b: ControlTarget | null): 
   return true;
 }
 
+export interface FlashedSlotRecord {
+  action: MacroAction;
+  flashedAt: number;
+  profileName?: string;
+}
+
+export interface FlashedSnapshot {
+  deviceKey: string;
+  updatedAt: number;
+  slots: Record<string, FlashedSlotRecord>;
+}
+
+export function actionsEqual(a: MacroAction | undefined, b: MacroAction | undefined): boolean {
+  if (!a || !b) return (!a || a.type === 'none') && (!b || b.type === 'none');
+  if (a.type !== b.type) return false;
+  switch (a.type) {
+    case 'none':
+      return true;
+    case 'media':
+      return b.type === 'media' && a.code === b.code;
+    case 'keyboard':
+      if (b.type !== 'keyboard') return false;
+      if ((a.delay ?? 0) !== (b.delay ?? 0)) return false;
+      if (a.chords.length !== b.chords.length) return false;
+      return a.chords.every(
+        (c, i) => c.modifiers === b.chords[i].modifiers && c.code === b.chords[i].code,
+      );
+    case 'mouse':
+      if (b.type !== 'mouse') return false;
+      return (
+        a.action === b.action &&
+        (a.buttons ?? 0) === (b.buttons ?? 0) &&
+        (a.dx ?? 0) === (b.dx ?? 0) &&
+        (a.dy ?? 0) === (b.dy ?? 0) &&
+        (a.wheel ?? 0) === (b.wheel ?? 0) &&
+        (a.modifier ?? 0) === (b.modifier ?? 0)
+      );
+  }
+}
+
 export function hexId(n: number): string {
   return n.toString(16).toUpperCase().padStart(4, '0');
 }

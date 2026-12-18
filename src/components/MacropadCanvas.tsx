@@ -22,6 +22,7 @@ export interface MacropadCanvasProps {
   activeLayer: number;
   selectedTarget: ControlTarget | null;
   dirtyKeys: Set<string>;
+  onPadSyncedKeys?: Set<string>;
   pressedTargetKey?: string | null;
   onSelectTarget: (target: ControlTarget) => void;
   onRotate: () => void;
@@ -122,6 +123,7 @@ interface RotaryKnobProps {
   activeLayer: number;
   selectedTarget: ControlTarget | null;
   dirtyKeys: Set<string>;
+  onPadSyncedKeys?: Set<string>;
   pressedTargetKey?: string | null;
   onSelectTarget: (target: ControlTarget) => void;
 }
@@ -284,6 +286,7 @@ export function MacropadCanvas({
   activeLayer,
   selectedTarget,
   dirtyKeys,
+  onPadSyncedKeys,
   pressedTargetKey,
   onSelectTarget,
   onRotate,
@@ -336,6 +339,7 @@ export function MacropadCanvas({
         const keyStr = targetKey(activeLayer, target);
         const isSelected = isSameTarget(selectedTarget, target);
         const isDirty = dirtyKeys.has(keyStr);
+        const isOnPad = Boolean(onPadSyncedKeys?.has(keyStr)) && !isDirty;
         const isPressed = pressedTargetKey === keyStr;
         const badge = getActionBadge(action);
         const isEmpty = action.type === 'none';
@@ -379,8 +383,22 @@ export function MacropadCanvas({
               {isDirty ? (
                 <span
                   className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.9)]"
-                  title="Unsaved change"
+                  title="Unsaved change (differs from last flashed)"
                 />
+              ) : isOnPad ? (
+                <span className="flex items-center gap-1">
+                  {badge && (
+                    <span
+                      className={`font-mono text-[9px] font-semibold leading-none px-1 py-0.5 rounded border ${badge.className}`}
+                    >
+                      {badge.label}
+                    </span>
+                  )}
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_rgba(52,211,153,0.85)]"
+                    title="Matches last flashed snapshot"
+                  />
+                </span>
               ) : badge ? (
                 <span
                   className={`font-mono text-[9px] font-semibold leading-none px-1 py-0.5 rounded border ${badge.className}`}
