@@ -1,0 +1,592 @@
+{
+  "version": 1,
+  "profile": {
+    "id": "vyrena-6k1e-scroll",
+    "name": "My 6-Key Macro + Scroll",
+    "layoutId": "2x3-1k-top",
+    "orientation": "normal",
+    "dialect": "ch57x-2",
+    "layers": [
+      {
+        "name": "Macro 1 (F13-F18)",
+        "buttons": [
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 104
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 105
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 106
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 107
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 108
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 109
+              }
+            ]
+          }
+        ],
+        "knobs": [
+          {
+            "ccw": {
+              "type": "mouse",
+              "action": "wheel",
+              "wheel": 1,
+              "modifier": 0
+            },
+            "press": {
+              "type": "mouse",
+              "action": "click",
+              "buttons": 4,
+              "modifier": 0
+            },
+            "cw": {
+              "type": "mouse",
+              "action": "wheel",
+              "wheel": -1,
+              "modifier": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "Macro 2 (F19-F24)",
+        "buttons": [
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 110
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 111
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 112
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 113
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 114
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 0,
+                "code": 115
+              }
+            ]
+          }
+        ],
+        "knobs": [
+          {
+            "ccw": {
+              "type": "mouse",
+              "action": "wheel",
+              "wheel": 1,
+              "modifier": 0
+            },
+            "press": {
+              "type": "mouse",
+              "action": "click",
+              "buttons": 4,
+              "modifier": 0
+            },
+            "cw": {
+              "type": "mouse",
+              "action": "wheel",
+              "wheel": -1,
+              "modifier": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "Macro 3 (Ctrl+Alt)",
+        "buttons": [
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 5,
+                "code": 104
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 5,
+                "code": 105
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 5,
+                "code": 106
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 5,
+                "code": 107
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 5,
+                "code": 108
+              }
+            ]
+          },
+          {
+            "type": "keyboard",
+            "chords": [
+              {
+                "modifiers": 5,
+                "code": 109
+              }
+            ]
+          }
+        ],
+        "knobs": [
+          {
+            "ccw": {
+              "type": "mouse",
+              "action": "wheel",
+              "wheel": 1,
+              "modifier": 0
+            },
+            "press": {
+              "type": "mouse",
+              "action": "click",
+              "buttons": 4,
+              "modifier": 0
+            },
+            "cw": {
+              "type": "mouse",
+              "action": "wheel",
+              "wheel": -1,
+              "modifier": 0
+            }
+          }
+        ]
+      }
+    ],
+    "led": {
+      "ch57x2Mode": 1,
+      "ch57x2Variant": "k8890",
+      "ch57x1Effect": "off",
+      "ch57x1Color": "orange"
+    },
+    "updatedAt": 1797616254632
+  },
+  "lastFlashed": {
+    "deviceKey": "1189:8890",
+    "updatedAt": 1797616254632,
+    "slots": {
+      "0:b:0": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 104
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:b:1": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 105
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:b:2": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 106
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:b:3": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 107
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:b:4": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 108
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:b:5": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 109
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:k:0:ccw": {
+        "action": {
+          "type": "mouse",
+          "action": "wheel",
+          "wheel": 1,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:k:0:press": {
+        "action": {
+          "type": "mouse",
+          "action": "click",
+          "buttons": 4,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "0:k:0:cw": {
+        "action": {
+          "type": "mouse",
+          "action": "wheel",
+          "wheel": -1,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:b:0": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 110
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:b:1": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 111
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:b:2": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 112
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:b:3": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 113
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:b:4": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 114
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:b:5": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 0,
+              "code": 115
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:k:0:ccw": {
+        "action": {
+          "type": "mouse",
+          "action": "wheel",
+          "wheel": 1,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:k:0:press": {
+        "action": {
+          "type": "mouse",
+          "action": "click",
+          "buttons": 4,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "1:k:0:cw": {
+        "action": {
+          "type": "mouse",
+          "action": "wheel",
+          "wheel": -1,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:b:0": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 5,
+              "code": 104
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:b:1": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 5,
+              "code": 105
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:b:2": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 5,
+              "code": 106
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:b:3": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 5,
+              "code": 107
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:b:4": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 5,
+              "code": 108
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:b:5": {
+        "action": {
+          "type": "keyboard",
+          "chords": [
+            {
+              "modifiers": 5,
+              "code": 109
+            }
+          ]
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:k:0:ccw": {
+        "action": {
+          "type": "mouse",
+          "action": "wheel",
+          "wheel": 1,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:k:0:press": {
+        "action": {
+          "type": "mouse",
+          "action": "click",
+          "buttons": 4,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      },
+      "2:k:0:cw": {
+        "action": {
+          "type": "mouse",
+          "action": "wheel",
+          "wheel": -1,
+          "modifier": 0
+        },
+        "flashedAt": 1797616254632,
+        "profileName": "My 6-Key Macro + Scroll"
+      }
+    }
+  }
+}

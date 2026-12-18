@@ -32,6 +32,16 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
     description: 'Single-row 4-key strip paired with one rotary encoder.',
   },
   {
+    id: '2x3-1k-top',
+    name: '6-Key + 1 Knob (Vertical, Top)',
+    shortName: '2×3+1',
+    rows: 3,
+    cols: 2,
+    knobs: 1,
+    knobPosition: 'top',
+    description: 'Vertical 2-column × 3-row 6-key pad with one rotary encoder on top.',
+  },
+  {
     id: '3x2-1k',
     name: '6-Key + 1 Knob',
     shortName: '6+1',
